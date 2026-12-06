@@ -1,44 +1,42 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio";
-import z from "zod";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 
 const server = new McpServer({
-  name: "Weather Service",
+  name: "Weather Server",
   version: "1.0.0",
 });
 
 server.tool(
   "get-weather",
-  "Tool to get weather of a city",
+  "Tool to get the weather of a city",
   {
     city: z.string().describe("The name of the city to get the weather for"),
   },
   async ({ city }) => {
     try {
       // Step 1: Get coordinates for the city
-      const geoResponse = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`,
+      const response = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=10&language=en&format=json`,
       );
-
-      const geoData = await geoResponse.json();
-      console.error(geoData);
-
+      const data = await response.json();
+      console.error("Received data...");
       // Handle city not found
-      if (!geoData.results || geoData.results.length === 0) {
+      if (data.results.length === 0) {
         return {
           content: [
             {
               type: "text",
-              text: `Sorry, I couldn't find a city named "${city}". Please check the spelling and try again.`,
+              text: `No results found for city: ${city}`,
             },
           ],
         };
       }
 
       // Step 2: Get weather data using coordinates
-      const { latitude, longitude } = geoData.results[0];
+      const { latitude, longitude } = data.results[0];
       const weatherResponse = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code&hourly=temperature_2m,precipitation&forecast_days=1`,
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,precipitation,apparent_temperature,relative_humidity_2m&forecast_days=1`,
       );
 
       const weatherData = await weatherResponse.json();

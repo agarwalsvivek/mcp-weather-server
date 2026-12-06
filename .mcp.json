@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "my-weather-server": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "tsx",
+        "/home/vivekag/Projects/ai-learn/mcp-weather-server/main.ts"
+      ]
+    }
+  }
+}
